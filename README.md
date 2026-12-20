@@ -53,16 +53,6 @@ press L3 or R3, or drag the camera pad.
 
 <img src="gamefiles/bottom_touch.png" alt="L3, R3 and Camera touch controls" width="240">
 
-In *Cesar Vialpando*, use X for up, A for right, B for down and Y for left.
-Press both buttons together for diagonals.
-
-<img src="docs/lowrider-cues.png" alt="Diagonal cues: X+A, B+A, B+Y and X+Y" width="480">
-
-## Final-mission music
-
-In *End of the Line*, 'Hold the Line' starts when CJ breaks through the
-wall. 'Young Turks' plays during the chase. Both tracks are included and
-installed automatically. **Audio → Final mission BGM** defaults to ON.
 
 ## Credits
 
