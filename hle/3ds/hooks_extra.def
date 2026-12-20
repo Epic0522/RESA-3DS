@@ -1,0 +1,61 @@
+/* SLES-52541 v2.01, 3DS-only radio policy. */
+HOOK(00565800, RadioStart3DS)
+HOOK(00566490, RadioRetune3DS)
+HOOK(00566510, RadioInitialStation3DS)
+HOOK(005665d0, RadioNameKey3DS)
+HOOK(00567980, RadioCycle3DS)
+HOOK(00566640, RadioDisplay3DS)
+/* CHud::DrawRadar: called independently of crosshairs/messages. */
+HOOK(002ac960, HudRadarBottom3DS)
+HOOK(002abd00, HudStatsKeepRadar3DS)
+HOOK(00267d60, RadarKeepOutdoorMap3DS)
+HOOK(0026f1e0, RadarDimOutdoorTiles3DS)
+HOOK(002a71f0, NintendoTextLayout3DS)
+HOOK(002a7aa0, NintendoTextWidth3DS)
+
+/* Player information and its independent status items, PAL-only. */
+HOOK(002ab500, HudPlayerInfoBottom3DS)
+HOOK(002a7020, HudScopedPrintBottom3DS)
+HOOK(002aa4d0, HudWantedBottom3DS)
+HOOK(002a9c60, HudHealthBottom3DS)
+HOOK(002a99e0, HudArmourBottom3DS)
+HOOK(002a9b40, HudBreathTop3DS)
+HOOK(002a9f20, HudWeaponBottom3DS)
+HOOK(002aa150, HudAmmoBottom3DS)
+
+HOOK(0026acf0, RadarRectLimit3DS)
+HOOK(0026dc00, RadarRectClip3DS)
+HOOK(0026ed50, RadarRectMask3DS)
+HOOK(002b0b60, RadarSurround3DS)
+HOOK(002b01a0, HudBottomComposition3DS)
+/* End converted mesh ownership before RenderWare reuses a resource address. */
+HOOK(003378a0, WorldResourceRelease3DS)
+
+
+HOOK(0026d3c0, RadarIconSize3DS)
+HOOK(0026d150, RadarRotatingIconSize3DS)
+HOOK(002b0d00, HudMeterCenter3DS)
+
+HOOK(0026c710, RadarTraceSize3DS)
+
+HOOK(002c3df0, StreamingOrdinaryBatch3DS)
+
+HOOK(00592c70, StartupLogoMovies3DS)
+
+HOOK(002339c0, PauseTextureResident3DS)
+HOOK(00242bf0, PauseTextureWarm3DS)
+
+/* Narrow timing of the reported mission only; native opcode behaviour retained. */
+HOOK(001fa8d0, TaggingCommandTiming3DS)
+
+HOOK(002b2290, EmptyArmourBorderCorners3DS)
+HOOK(00295d40, NearbyFixedCarPriority3DS)
+
+HOOK(00179040, VehicleOccupantDistance3DS)
+HOOK(00283900, WorldUpdateTiming3DS)
+
+
+HOOK(00558ab0, FinaleRadioGain3DS)
+
+HOOK(0023b400, FinaleBgmOption3DS)
+HOOK(0018ed90, FinaleBgmLabel3DS)

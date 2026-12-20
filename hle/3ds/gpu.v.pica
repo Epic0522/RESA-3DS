@@ -1,0 +1,39 @@
+.alias position_in v0
+.alias uv_in v1
+.alias color_in v2
+.out position_out position
+.out uv_out texcoord0
+.out color_out color
+.out fog_out texcoord2
+.fvec transform[4]
+.fvec fogrow
+.fvec fogcolor
+.fvec uvadjust
+.fvec materialmul
+.fvec materialadd
+.fvec inputscale
+.constf constants (0.0, 1.0, 0.0, 0.00392156862745)
+.constf fogconstants (0.9921875, 0.00390625, 0.5, 0.0)
+.entry main
+.proc main
+    mul r4, inputscale, position_in
+    dp4 position_out.x, transform[0], r4
+    dp4 position_out.y, transform[1], r4
+    dp4 position_out.z, transform[2], r4
+    dp4 position_out.w, transform[3], r4
+    mul r10, uvadjust, uv_in
+    add r10.xy, uvadjust.zwzw, r10
+    mov uv_out, r10
+    dp4 r0.x, fogrow, r4
+    add r0.x, fogcolor.w, r0.x
+    mov r2, fogconstants
+    mul r0.x, fogconstants.x, r0.x
+    add r2.x, r2.y, r0.x
+    mov r2.y, fogconstants.z
+    mov fog_out, r2
+    mul r3, constants.wwww, color_in
+    mul r3, materialmul, r3
+    add r3, materialadd, r3
+    min color_out, constants.yyyy, r3
+    end
+.end

@@ -1,0 +1,142 @@
+.alias position_in v0
+.alias uv_in v1
+.alias color_in v2
+.alias weights0 v3
+.alias weights1 v4
+.alias normal_in v5
+.out position_out position
+.out uv_out texcoord0
+.out color_out color
+.out fog_out texcoord2
+.fvec transform[4]
+.fvec fogrow
+.fvec fogcolor
+.fvec uvadjust
+.fvec bones[24]
+.fvec normalworld[3]
+.fvec lightambient
+.fvec lightdir[4]
+.fvec lightdiffuse[4]
+.constf lightconstants (0.000000000001, 0.0, 0.0, 0.0)
+.constf constants (0.0, 1.0, 0.0078125, 0.00392156862745)
+.constf fogconstants (0.9921875, 0.00390625, 0.5, 0.0)
+.entry skin_main
+.proc skin_main
+    mov r4, constants.xxxx
+    mov r4.w, constants.y
+    mul r7, constants.zzzz, weights0
+    mul r8, constants.zzzz, weights1
+    dp4 r5.x, bones[0], position_in
+    dp4 r5.y, bones[1], position_in
+    dp4 r5.z, bones[2], position_in
+    mul r5.xyz, r5, r7.xxxx
+    add r4.xyz, r4, r5
+    dp4 r5.x, bones[3], position_in
+    dp4 r5.y, bones[4], position_in
+    dp4 r5.z, bones[5], position_in
+    mul r5.xyz, r5, r7.yyyy
+    add r4.xyz, r4, r5
+    dp4 r5.x, bones[6], position_in
+    dp4 r5.y, bones[7], position_in
+    dp4 r5.z, bones[8], position_in
+    mul r5.xyz, r5, r7.zzzz
+    add r4.xyz, r4, r5
+    dp4 r5.x, bones[9], position_in
+    dp4 r5.y, bones[10], position_in
+    dp4 r5.z, bones[11], position_in
+    mul r5.xyz, r5, r7.wwww
+    add r4.xyz, r4, r5
+    dp4 r5.x, bones[12], position_in
+    dp4 r5.y, bones[13], position_in
+    dp4 r5.z, bones[14], position_in
+    mul r5.xyz, r5, r8.xxxx
+    add r4.xyz, r4, r5
+    dp4 r5.x, bones[15], position_in
+    dp4 r5.y, bones[16], position_in
+    dp4 r5.z, bones[17], position_in
+    mul r5.xyz, r5, r8.yyyy
+    add r4.xyz, r4, r5
+    dp4 r5.x, bones[18], position_in
+    dp4 r5.y, bones[19], position_in
+    dp4 r5.z, bones[20], position_in
+    mul r5.xyz, r5, r8.zzzz
+    add r4.xyz, r4, r5
+    dp4 r5.x, bones[21], position_in
+    dp4 r5.y, bones[22], position_in
+    dp4 r5.z, bones[23], position_in
+    mul r5.xyz, r5, r8.wwww
+    add r4.xyz, r4, r5
+    mov r6, constants.xxxx
+    dp3 r5.x, bones[0], normal_in
+    dp3 r5.y, bones[1], normal_in
+    dp3 r5.z, bones[2], normal_in
+    mul r5.xyz, r5, r7.xxxx
+    add r6.xyz, r6, r5
+    dp3 r5.x, bones[3], normal_in
+    dp3 r5.y, bones[4], normal_in
+    dp3 r5.z, bones[5], normal_in
+    mul r5.xyz, r5, r7.yyyy
+    add r6.xyz, r6, r5
+    dp3 r5.x, bones[6], normal_in
+    dp3 r5.y, bones[7], normal_in
+    dp3 r5.z, bones[8], normal_in
+    mul r5.xyz, r5, r7.zzzz
+    add r6.xyz, r6, r5
+    dp3 r5.x, bones[9], normal_in
+    dp3 r5.y, bones[10], normal_in
+    dp3 r5.z, bones[11], normal_in
+    mul r5.xyz, r5, r7.wwww
+    add r6.xyz, r6, r5
+    dp3 r5.x, bones[12], normal_in
+    dp3 r5.y, bones[13], normal_in
+    dp3 r5.z, bones[14], normal_in
+    mul r5.xyz, r5, r8.xxxx
+    add r6.xyz, r6, r5
+    dp3 r5.x, bones[15], normal_in
+    dp3 r5.y, bones[16], normal_in
+    dp3 r5.z, bones[17], normal_in
+    mul r5.xyz, r5, r8.yyyy
+    add r6.xyz, r6, r5
+    dp3 r5.x, bones[18], normal_in
+    dp3 r5.y, bones[19], normal_in
+    dp3 r5.z, bones[20], normal_in
+    mul r5.xyz, r5, r8.zzzz
+    add r6.xyz, r6, r5
+    dp3 r5.x, bones[21], normal_in
+    dp3 r5.y, bones[22], normal_in
+    dp3 r5.z, bones[23], normal_in
+    mul r5.xyz, r5, r8.wwww
+    add r6.xyz, r6, r5
+    dp3 r9.x, normalworld[0], r6
+    dp3 r9.y, normalworld[1], r6
+    dp3 r9.z, normalworld[2], r6
+    dp3 r9.w, r9, r9
+    max r9.w, lightconstants.x, r9.w
+    rsq r9.w, r9.w
+    mul r9.xyz, r9, r9.wwww
+    mov r11, lightambient
+    dp3 r12.x, lightdir[0], r9
+    max r12.x, constants.x, r12.x
+    mov r13, lightdiffuse[0]
+    mad r11.xyz, r13, r12.xxxx, r11
+    max r11.xyz, constants.x, r11
+    min r11.xyz, constants.y, r11
+    dp4 position_out.x, transform[0], r4
+    dp4 position_out.y, transform[1], r4
+    dp4 position_out.z, transform[2], r4
+    dp4 position_out.w, transform[3], r4
+    mul r10, uvadjust, uv_in
+    add r10.xy, uvadjust.zwzw, r10
+    mov uv_out, r10
+    dp4 r0.x, fogrow, r4
+    add r0.x, fogcolor.w, r0.x
+    mov r2, fogconstants
+    mul r0.x, fogconstants.x, r0.x
+    add r2.x, r2.y, r0.x
+    mov r2.y, fogconstants.z
+    mov fog_out, r2
+    mul r3, constants.wwww, color_in
+    mul r11.w, lightambient.w, r3.w
+    mov color_out, r11
+    end
+.end

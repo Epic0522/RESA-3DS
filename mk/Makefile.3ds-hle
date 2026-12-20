@@ -1,0 +1,79 @@
+# Compile the actual HLE core and hook-prepared translation. No fake game hooks.
+ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
+WORK ?= $(ROOT)/build/3ds-sa
+BUILD ?= $(WORK)/arm-hle
+CITRO3D ?= $(ROOT)/common/citro3d
+PYTHON ?= python3
+ifeq ($(strip $(DEVKITARM)),)
+$(error Set DEVKITARM)
+endif
+ifeq ($(strip $(CTRULIB)),)
+$(error Set CTRULIB)
+endif
+CC := $(DEVKITARM)/bin/arm-none-eabi-gcc
+CXX := $(DEVKITARM)/bin/arm-none-eabi-g++
+OPT ?= -O2
+CFLAGS := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mfpu=vfp -marm \
+ -std=gnu11 $(OPT) -frounding-math -ffp-contract=off -fno-fast-math -fno-strict-aliasing \
+ -DHLE_3DS -DHLE_HAVE_AUDIO_MODEL -DHLE_CRT0_DATA -DHLE_HAVE_VU0_MICRO -DHLE_GEN_VU0PROG0 -D__3DS__ -I$(CTRULIB)/include \
+ -I$(ROOT)/common/3ds -I$(ROOT)/hle/3ds -I$(BUILD)/hle/rt -I$(BUILD)/hle -I$(BUILD)/gen -I$(CITRO3D)/include -MMD -MP
+C3DSRC := $(wildcard $(CITRO3D)/source/*.c) $(wildcard $(CITRO3D)/source/maths/*.c)
+C3DOBJ := $(patsubst $(CITRO3D)/source/%.c,$(BUILD)/obj/citro3d/%.o,$(C3DSRC))
+# Local packet fast path; shared Citro3D checkout remains unchanged.
+$(BUILD)/obj/citro3d/renderqueue.o: $(ROOT)/hle/3ds/c3d_renderqueue_publish.c $(CITRO3D)/source/renderqueue.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -O2 -ffunction-sections -D_3DS -DARM11 -DCITRO3D_BUILD -I$(CITRO3D)/source -c $< -o $@
+$(BUILD)/obj/citro3d/drawElements.o: $(ROOT)/hle/3ds/c3d_draw_packet.c $(CITRO3D)/source/drawElements.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -O2 -ffunction-sections -D_3DS -DARM11 -DCITRO3D_BUILD -I$(CITRO3D)/source -c $< -o $@
+$(BUILD)/obj/citro3d/buffers.o: $(ROOT)/hle/3ds/c3d_buffer_delta.c $(CITRO3D)/source/buffers.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -O2 -ffunction-sections -D_3DS -DARM11 -DCITRO3D_BUILD -I$(CITRO3D)/source -c $< -o $@
+$(BUILD)/obj/citro3d/base.o: $(ROOT)/hle/3ds/c3d_context_sample.c $(CITRO3D)/source/base.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -O2 -ffunction-sections -D_3DS -DARM11 -DCITRO3D_BUILD -I$(CITRO3D)/source -c $< -o $@
+$(BUILD)/obj/citro3d/uniforms.o: $(ROOT)/hle/3ds/c3d_uniform_scan.c $(CITRO3D)/source/uniforms.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -O2 -ffunction-sections -D_3DS -DARM11 -DCITRO3D_BUILD -I$(CITRO3D)/source -c $< -o $@
+$(BUILD)/obj/citro3d/%.o: $(CITRO3D)/source/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -O2 -ffunction-sections -D_3DS -DARM11 -DCITRO3D_BUILD -c $< -o $@
+$(BUILD)/hle/rt/gpu_shader.h: $(ROOT)/hle/3ds/gpu.v.pica $(ROOT)/hle/3ds/skin.v.pica $(ROOT)/hle/3ds/rigid.v.pica $(ROOT)/hle/3ds/skin2.v.pica $(ROOT)/hle/3ds/skin4.v.pica
+	$(TOOLS)/picasso -o $(BUILD)/gpu.shbin $^
+	$(PYTHON) -c "from pathlib import Path; p=Path('$(BUILD)/gpu.shbin').read_bytes(); Path('$@').write_text('static const unsigned char gpu_shader[] __attribute__((aligned(4))) = {'+','.join(map(str,p))+'};\\n')"
+$(BUILD)/obj/core/hle_gpu.o: $(BUILD)/hle/rt/gpu_shader.h
+CORE := $(patsubst $(BUILD)/hle/%.c,$(BUILD)/obj/core/%.o,$(wildcard $(BUILD)/hle/*.c))
+CORE += $(patsubst $(BUILD)/hle/%.cpp,$(BUILD)/obj/core/%.o,$(wildcard $(BUILD)/hle/*.cpp))
+GEN := $(patsubst $(BUILD)/gen/%.c,$(BUILD)/obj/gen/%.o,$(wildcard $(BUILD)/gen/*.c))
+.PHONY: game
+game: $(BUILD)/ps2rc-sa.3dsx
+$(BUILD)/ps2rc-sa.elf: $(CORE) $(GEN) $(BUILD)/obj/hle_ctx.o $(C3DOBJ) $(CTRULIB)/lib/libctru.a
+	$(CC) -march=armv6k -mfloat-abi=hard -mfpu=vfp -specs=3dsx.specs -Wl,-Map,$(BUILD)/game.map \
+	 -o $@ $^ -lm
+$(BUILD)/ps2rc-sa.3dsx: $(BUILD)/ps2rc-sa.elf
+	$(TOOLS)/3dsxtool $< $@
+$(BUILD)/obj/hle_ctx.o: $(ROOT)/hle/3ds/hle_ctx.S
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+.PHONY: all core check
+.PHONY: FORCE
+$(BUILD)/flags.txt: FORCE
+	@mkdir -p $(BUILD)
+	@printf '%s\n' '$(CC) $(CFLAGS)' > $(BUILD)/flags.new
+	@cmp -s $(BUILD)/flags.new $@ || cp $(BUILD)/flags.new $@
+$(CORE) $(GEN) $(BUILD)/obj/hle_ctx.o: $(BUILD)/flags.txt
+all: check $(CORE) $(GEN)
+core: check $(CORE)
+check:
+	@test -f $(BUILD)/hle/hle_pack.h || { echo 'Run mk/prepare_3ds_hle.py first'; exit 1; }
+$(BUILD)/obj/core/%.o: $(BUILD)/hle/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(filter-out -std=gnu11,$(CFLAGS)) -std=gnu++11 -fno-exceptions -fno-rtti -c $< -o $@
+$(BUILD)/obj/core/%.o: $(BUILD)/hle/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(if $(filter hle_gpu hle_w3d_host hle_raster,$*),-O2,) -Wall -Werror=implicit-function-declaration -c $< -o $@
+$(addprefix $(BUILD)/obj/core/,hle_gpu.o hle_w3d_host.o hle_raster.o): $(ROOT)/mk/Makefile.3ds-hle
+$(BUILD)/obj/gen/%.o: $(BUILD)/gen/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+-include $(CORE:.o=.d) $(GEN:.o=.d)

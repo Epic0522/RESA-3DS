@@ -1,0 +1,50 @@
+{
+  "runtime_root": "sdmc:/3ds/resa",
+  "files": [
+    {
+      "path": "disc/AUDIO/MUSIC/HOLD_FM.WAV",
+      "bytes": 2834526,
+      "sha256": "2e5e31055294409ff01092966b73dd69d6ca250360ec9f88d23cbba708103f92"
+    },
+    {
+      "path": "disc/AUDIO/MUSIC/HOLD_LOOP.WAV",
+      "bytes": 2293854,
+      "sha256": "aa189190c910734ea1228fa285a4d541d1276ed946080cf40f3a61950655fe98"
+    },
+    {
+      "path": "disc/AUDIO/MUSIC/YOUNG_FM.WAV",
+      "bytes": 3375198,
+      "sha256": "364dd4541ea69419a5efcba40e066576c5ec083f3682ea62a6200826e93ef7a2"
+    },
+    {
+      "path": "disc/AUDIO/MUSIC/YOUNG_LOOP.WAV",
+      "bytes": 2514014,
+      "sha256": "9da7393aaf28b9df34aeb10c9852a5c28964273b02ca932eba4628de52425e6e"
+    },
+    {
+      "path": "disc/DATA/SCRIPT/MAIN.SCM",
+      "bytes": 3133206,
+      "sha256": "51d59d25c908e22731970b3a2811563d093f68368f64d1779cc43ce14f6647ec"
+    },
+    {
+      "path": "disc/MODELS/EFFECTS.FXP",
+      "bytes": 620447,
+      "sha256": "c9df4bd16b1941421dd8e7eb708028f1db5721f576584a0fd3d7a237d84cc353"
+    },
+    {
+      "path": "movies/STARTUP.3mv",
+      "bytes": 6959263,
+      "sha256": "cafcd3095857550123c8ae3d18a1494df20ef4cc41efd31e6158252b49e46d41"
+    },
+    {
+      "path": "movies/STARTUP.pcm",
+      "bytes": 6669332,
+      "sha256": "1250b393e4996e6875934a50663308817cdedc1caf727b1a68a100cf02c27803"
+    },
+    {
+      "path": "movies/loading-map.rgba",
+      "bytes": 307200,
+      "sha256": "986536df40de6ad3179ac48d4283a21b6d1cd840534e2c55d790bb1bade56f26"
+    }
+  ]
+}
