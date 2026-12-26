@@ -52,7 +52,9 @@ def merge(movies,stage):
             (td/(name+'.h264')).write_bytes(raw)
         boundary,total=counts[0],sum(counts)
         video=td/'joined.h264'
-        run(['-r','24','-i',td/'VCPAL.h264','-r','24','-i',td/'OPEN1PAL.h264',
+        # Both inputs were encoded at 24 fps by stage_3ds_intro.py. On
+        # FFmpeg 6.1.1, overriding their timestamps can duplicate the first frame.
+        run(['-i',td/'VCPAL.h264','-i',td/'OPEN1PAL.h264',
              '-filter_complex','[0:v]setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0[v]',
              '-map','[v]','-an','-r','24','-c:v','libx264','-profile:v','baseline','-level','3.0',
              '-pix_fmt','yuv420p','-preset','slow','-b:v','600k','-maxrate','750k','-bufsize','1500k',
