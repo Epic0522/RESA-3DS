@@ -91,9 +91,14 @@ static int is_player(uint32_t e, uint32_t status) { return status == 0 || e == p
 /* The PSP 0.2.0 mission safeguard, PAL created-by fields. Script-owned
  * emitters/actors must retain their position and control updates even when
  * the cinematic camera is far from their physical entity. */
-static int is_mission(uint32_t e, uint32_t type)
+static int needs_native_update(uint32_t e, uint32_t type)
 {
     if (type == 2) {
+        /* PAL CTrain (002b4730) sets vehicle class +1484 to 6. Mission
+         * carriages can have created-by 4. Freezing one after placement
+         * preserves its first-frame velocity and throws riders off the
+         * train. Keep the whole consist on native control and collision. */
+        if (gw(e + 1484) == 6) return 1;
         if (gb(e + 0x4AC) == 2) return 1;
         uint32_t d = gw(e + 0x468);
         return d >= 0x100000u && d < hle_ram_end - 0x4BDu &&
@@ -166,7 +171,7 @@ static float ag_dist2(uint32_t e, int all)
     if (is_player(e, status)) return -1.0f;
     if (type != 3 && type != 4 && !(type == 2 && (all || status == 4))) return -1.0f;
 #ifdef HLE_3DS
-    if (is_mission(e, type) || interacting(e)) return -1.0f;
+    if (needs_native_update(e, type) || interacting(e)) return -1.0f;
 #endif
     return dist2(e);
 }
@@ -188,7 +193,7 @@ static int col_off(uint32_t e)
 #endif
     if (is_player(e, status)) return 0;
 #ifdef HLE_3DS
-    if (is_mission(e, type) || interacting(e)) return 0;
+    if (needs_native_update(e, type) || interacting(e)) return 0;
 #endif
     if (!(dist2(e) > col_d2)) return 0;
     return odd_frame(e);
